@@ -3,6 +3,6 @@ window.CLEAN_FREAKS_CONFIG = {
   supabaseUrl: 'https://lignyanngftghbohqibf.supabase.co',
   supabaseAnonKey: 'sb_publishable_fzQ3VNMzQm00aAb7DDQLzA_VCG4UN_y',
   whatsappNumber: '', // International format, digits only, e.g. 27821234567
-  contactEmail: 'hello@clean-freaks.co.za',
+  contactEmail: 'bookings@clean-freaks.co.za',
   businessName: 'Clean Freaks'
 };

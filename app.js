@@ -4,8 +4,8 @@
   const db = configured && window.supabase ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
   const $ = (s, root=document) => root.querySelector(s);
   $('#year').textContent = new Date().getFullYear();
-  if (cfg.contactEmail) { $('#contactEmail').href = `mailto:${cfg.contactEmail}`; }
-  if (cfg.whatsappNumber) $('#floatingWhatsapp').href = `https://wa.me/${cfg.whatsappNumber}`;
+  if (cfg.contactEmail && $('#contactEmail')) { $('#contactEmail').href = `mailto:${cfg.contactEmail}`; }
+  if (cfg.whatsappNumber && $('#floatingWhatsapp')) $('#floatingWhatsapp').href = `https://wa.me/${cfg.whatsappNumber}`;
   const menu = $('.menu-toggle'), nav = $('.main-nav');
   menu.addEventListener('click', () => { const open = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)); });
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
@@ -36,9 +36,9 @@
       $('#successMessage').textContent=`Your request ${ref} has been received. Our team will contact you to confirm availability and pricing.`;
       const wa=cfg.whatsappNumber ? `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(makeWhatsAppMessage(data,ref))}` : `https://wa.me/?text=${encodeURIComponent(makeWhatsAppMessage(data,ref))}`;
       $('#whatsappBooking').href=wa;
-    } catch(err) { console.error(err); $('#formError').textContent=err.message || 'Something went wrong. Please try again or contact us directly.'; submit.disabled=false; submit.innerHTML='Send booking request <span>↗</span>'; }
+    } catch(err) { console.error(err); $('#formError').textContent=err.message || 'Something went wrong. Please try again or contact us directly.'; submit.disabled=false; submit.textContent='Send booking request'; }
   });
   // Public service list is editable in Supabase. If configured, replace the sample cards with active services.
-  async function loadServices(){ if(!db)return; const {data,error}=await db.from('services').select('id,name,description,image_url').eq('active',true).order('sort_order'); if(error||!data?.length)return; const grid=$('#serviceGrid'); grid.innerHTML=''; data.forEach((s,i)=>{const card=document.createElement('article');card.className='service-card';const image=document.createElement('div');image.className='service-image';const img=document.createElement('img');img.src=s.image_url||'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80';img.alt=s.name;const num=document.createElement('span');num.textContent=String(i+1).padStart(2,'0');image.append(img,num);const info=document.createElement('div');info.className='service-info';const h=document.createElement('h3');h.textContent=s.name;const p=document.createElement('p');p.textContent=s.description||'';const a=document.createElement('a');a.href='#book';a.textContent='Book this service ';const b=document.createElement('b');b.textContent='↗';a.append(b);a.addEventListener('click',()=>{const opt=[...$('#serviceSelect').options].find(o=>o.text===s.name);if(opt)$('#serviceSelect').value=s.name;});info.append(h,p,a);card.append(image,info);grid.append(card);}); }
-  loadServices();
+  async function loadServices(){ if(!db || !$('#serviceGrid'))return; const {data,error}=await db.from('services').select('id,name,description,image_url').eq('active',true).order('sort_order'); if(error||!data?.length)return; const grid=$('#serviceGrid'); grid.innerHTML=''; data.forEach((s,i)=>{const card=document.createElement('article');card.className='service-card';const image=document.createElement('div');image.className='service-image';const img=document.createElement('img');img.src=s.image_url||'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80';img.alt=s.name;const num=document.createElement('span');num.textContent=String(i+1).padStart(2,'0');image.append(img,num);const info=document.createElement('div');info.className='service-info';const h=document.createElement('h3');h.textContent=s.name;const p=document.createElement('p');p.textContent=s.description||'';const a=document.createElement('a');a.href='#book';a.textContent='Book this service ';const b=document.createElement('b');b.textContent='↗';a.append(b);a.addEventListener('click',()=>{const opt=[...$('#serviceSelect').options].find(o=>o.text===s.name);if(opt)$('#serviceSelect').value=s.name;});info.append(h,p,a);card.append(image,info);grid.append(card);}); }
+
 })();
