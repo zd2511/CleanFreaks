@@ -1,0 +1,6 @@
+(() => {
+ const cfg=window.CLEAN_FREAKS_CONFIG||{};if(!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey)return;
+ const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+ db.from('cleaning_pricing').select('*').eq('id',1).maybeSingle().then(({data})=>{if(!data)return;const values={servicePrice1:data.bedroom_1,servicePrice2:data.bedroom_2,servicePrice3:data.bedroom_3};Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=`R${Number(value).toFixed(0)}`;});const extra=document.getElementById('serviceSpringExtra');if(extra)extra.textContent=`R${Number(data.spring_surcharge).toFixed(0)} extra`;});
+ db.from('cleaning_specials').select('*').eq('id',1).eq('active',true).maybeSingle().then(({data})=>{if(!data)return;const now=new Date(),start=data.starts_on?new Date(`${data.starts_on}T00:00:00`):null,end=data.ends_on?new Date(`${data.ends_on}T23:59:59`):null;if((start&&now<start)||(end&&now>end))return;const note=document.getElementById('serviceSpecialNote');if(note)note.textContent=`${data.name||'Special offer'} is currently available. The applicable discount is calculated automatically when you submit a booking request. Final pricing is confirmed by our team.`;});
+})();

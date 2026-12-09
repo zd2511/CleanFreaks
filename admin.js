@@ -1,232 +1,26 @@
 (() => {
-  const cfg = window.CLEAN_FREAKS_CONFIG || {};
-  const ready = cfg.supabaseUrl?.includes('supabase.co') && cfg.supabaseAnonKey;
-  const db = ready && window.supabase
-    ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
-    : null;
-  const $ = (selector) => document.querySelector(selector);
-  let bookings = [];
-  let selected = null;
-
-  const loginPanel = $('#loginPanel');
-  const dashboard = $('#dashboard');
-
-  if (!db) {
-    $('#loginError').textContent = 'Connect Supabase first: check supabaseUrl and supabaseAnonKey in config.js.';
-    $('#loginForm').addEventListener('submit', (event) => event.preventDefault());
-    return;
-  }
-
-  $('#loginForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    $('#loginError').textContent = '';
-    $('#resetMessage').textContent = '';
-    const { error } = await db.auth.signInWithPassword({
-      email: $('#loginEmail').value.trim(),
-      password: $('#loginPassword').value,
-    });
-    if (error) {
-      $('#loginError').textContent = error.message;
-      return;
-    }
-    await boot();
-  });
-
-  $('#forgotPassword').addEventListener('click', async () => {
-    const email = $('#loginEmail').value.trim();
-    $('#loginError').textContent = '';
-    $('#resetMessage').textContent = '';
-    if (!email) {
-      $('#loginError').textContent = 'Enter your administrator email address above first.';
-      $('#loginEmail').focus();
-      return;
-    }
-    const button = $('#forgotPassword');
-    button.disabled = true;
-    button.textContent = 'Sending reset email…';
-    const redirectTo = `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}reset-password.html`;
-    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
-    button.disabled = false;
-    button.textContent = 'Forgot your password?';
-    if (error) {
-      $('#loginError').textContent = error.message;
-      return;
-    }
-    $('#resetMessage').textContent = 'If an administrator account exists for this email, Supabase will send a password reset link. Check your inbox and spam folder.';
-  });
-
-  $('#signOut').addEventListener('click', async () => {
-    await db.auth.signOut();
-    dashboard.hidden = true;
-    loginPanel.hidden = false;
-  });
-
-  db.auth.onAuthStateChange((_event, session) => {
-    if (session) boot();
-    else {
-      dashboard.hidden = true;
-      loginPanel.hidden = false;
-    }
-  });
-
-  async function boot() {
-    const { data: { session } } = await db.auth.getSession();
-    if (!session) return;
-    loginPanel.hidden = true;
-    dashboard.hidden = false;
-    await loadBookings();
-  }
-
-  async function loadBookings() {
-    $('#dashboardError').textContent = '';
-    const { data, error } = await db.from('bookings').select('*').order('created_at', { ascending: false });
-    if (error) {
-      $('#dashboardError').textContent = error.message;
-      return;
-    }
-    bookings = data || [];
-    $('#totalCount').textContent = bookings.length;
-    $('#pendingCount').textContent = bookings.filter((item) => item.status === 'pending').length;
-    $('#confirmedCount').textContent = bookings.filter((item) => item.status === 'confirmed').length;
-    $('#completedCount').textContent = bookings.filter((item) => item.status === 'completed').length;
-    render();
-  }
-
-  function render() {
-    const query = $('#searchBookings').value.toLowerCase();
-    const status = $('#statusFilter').value;
-    const list = bookings.filter((booking) =>
-      (status === 'all' || booking.status === status) &&
-      [booking.reference, booking.customer_name, booking.email, booking.service, booking.phone]
-        .some((value) => (value || '').toLowerCase().includes(query))
-    );
-    const body = $('#bookingRows');
-    body.innerHTML = '';
-    if (!list.length) {
-      body.innerHTML = '<tr><td colspan="5">No matching booking requests.</td></tr>';
-      return;
-    }
-    list.forEach((booking) => {
-      const row = document.createElement('tr');
-      const customer = document.createElement('td');
-      const reference = document.createElement('strong');
-      reference.textContent = booking.reference || 'Booking';
-      const contact = document.createElement('small');
-      contact.textContent = `${booking.customer_name} · ${booking.phone}`;
-      customer.append(reference, contact);
-      const service = document.createElement('td');
-      service.textContent = booking.service;
-      const date = document.createElement('td');
-      date.textContent = `${booking.preferred_date} · ${booking.preferred_time}`;
-      const statusCell = document.createElement('td');
-      const pill = document.createElement('span');
-      pill.className = `status-pill status-${booking.status}`;
-      pill.textContent = (booking.status || 'pending').replace('_', ' ');
-      statusCell.append(pill);
-      const action = document.createElement('td');
-      const button = document.createElement('button');
-      button.className = 'view-button';
-      button.textContent = 'View →';
-      button.addEventListener('click', () => openBooking(booking.id));
-      action.append(button);
-      row.append(customer, service, date, statusCell, action);
-      body.append(row);
-    });
-  }
-
-  $('#searchBookings').addEventListener('input', render);
-  $('#statusFilter').addEventListener('change', render);
-
-  function openBooking(id) {
-    selected = bookings.find((booking) => booking.id === id);
-    if (!selected) return;
-    $('#modalTitle').textContent = selected.reference || 'Booking details';
-    $('#modalStatus').value = selected.status || 'pending';
-    $('#modalNotes').value = selected.internal_notes || '';
-    $('#appointmentDate').value = selected.preferred_date || '';
-    $('#appointmentTime').value = selected.preferred_time || '';
-    $('#modalError').textContent = '';
-    const pairs = [
-      ['CUSTOMER', selected.customer_name], ['EMAIL', selected.email], ['PHONE', selected.phone],
-      ['WHATSAPP', selected.whatsapp || '—'], ['SERVICE', selected.service],
-      ['PROPERTY', `${selected.property_type || '—'} · ${selected.property_size || 'size not specified'}`],
-      ['BEDROOMS / BATHROOMS', `${selected.bedrooms || '—'} / ${selected.bathrooms || '—'}`],
-      ['FREQUENCY', selected.frequency || '—'], ['PREFERRED DATE', selected.preferred_date],
-      ['PREFERRED TIME', selected.preferred_time], ['ALTERNATIVE DATE', selected.alternative_date || '—'],
-      ['ADDRESS', `${selected.address}, ${selected.suburb}, ${selected.city || ''}`],
-      ['SPECIAL REQUIREMENTS', selected.special_requirements || '—'],
-      ['SUBMITTED', new Date(selected.created_at).toLocaleString()],
-    ];
-    const box = $('#bookingDetails');
-    box.innerHTML = '';
-    pairs.forEach(([label, value]) => {
-      const item = document.createElement('div');
-      item.className = 'detail-item';
-      const heading = document.createElement('small');
-      heading.textContent = label;
-      const detail = document.createElement('strong');
-      detail.textContent = value || '—';
-      item.append(heading, detail);
-      box.append(item);
-    });
-    $('#bookingModal').hidden = false;
-  }
-
-  $('#closeModal').addEventListener('click', () => { $('#bookingModal').hidden = true; });
-  $('#bookingModal').addEventListener('click', (event) => {
-    if (event.target === $('#bookingModal')) $('#bookingModal').hidden = true;
-  });
-
-  $('#saveBooking').addEventListener('click', async () => {
-    if (!selected) return;
-    const button = $('#saveBooking');
-    button.disabled = true;
-    button.textContent = 'Saving and notifying…';
-    $('#modalError').textContent = '';
-    try {
-      const { data: { session } } = await db.auth.getSession();
-      if (!session?.access_token) throw new Error('Your administrator session has expired. Please sign in again.');
-
-      const { data, error } = await db.functions.invoke('booking-management', {
-        body: {
-          bookingId: selected.id,
-          status: $('#modalStatus').value,
-          internalNotes: $('#modalNotes').value,
-          preferredDate: $('#appointmentDate').value,
-          preferredTime: $('#appointmentTime').value.trim(),
-        },
-      });
-      if (error) {
-        let message = error.message || 'Could not update this booking.';
-        try {
-          const context = error.context;
-          if (context?.json) {
-            const body = await context.json();
-            if (body?.error) message = body.error;
-          }
-        } catch (_) { /* Keep the original function error. */ }
-        throw new Error(message);
-      }
-      if (!data?.success) throw new Error(data?.error || 'The booking update could not be completed.');
-
-      $('#bookingModal').hidden = true;
-      await loadBookings();
-      if (data.emailSent) {
-        $('#dashboardError').textContent = data.emailMessage || 'Booking saved and customer email sent.';
-        $('#dashboardError').classList.remove('admin-error');
-        $('#dashboardError').classList.add('admin-success');
-      } else if (data.emailError) {
-        $('#dashboardError').classList.remove('admin-success');
-        $('#dashboardError').classList.add('admin-error');
-        $('#dashboardError').textContent = `Booking was saved, but the customer email could not be sent: ${data.emailError}`;
-      }
-    } catch (error) {
-      $('#modalError').textContent = error.message || 'Something went wrong while saving this booking.';
-    } finally {
-      button.disabled = false;
-      button.textContent = 'Save changes ↗';
-    }
-  });
-
-  boot();
+ const cfg=window.CLEAN_FREAKS_CONFIG||{},ready=cfg.supabaseUrl?.includes('supabase.co')&&cfg.supabaseAnonKey,db=ready&&window.supabase?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null,$=s=>document.querySelector(s);let bookings=[],selected=null,pricing={},settings={};
+ const login=$('#loginPanel'),dash=$('#dashboard');if(!db){$('#loginError').textContent='Supabase configuration is missing. Check config.js.';$('#loginForm').addEventListener('submit',e=>e.preventDefault());return;}
+ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginError').textContent='';const{error}=await db.auth.signInWithPassword({email:$('#loginEmail').value.trim(),password:$('#loginPassword').value});if(error){$('#loginError').textContent=error.message;return;}await boot();});
+ $('#forgotPassword').addEventListener('click',async()=>{const email=$('#loginEmail').value.trim();if(!email){$('#loginError').textContent='Enter your administrator email first.';return;}const redirectTo=`${location.origin}${location.pathname.replace(/[^/]*$/,'')}reset-password.html`;const{error}=await db.auth.resetPasswordForEmail(email,{redirectTo});$('#loginError').textContent=error?.message||'';$('#resetMessage').textContent=error?'':'If the account exists, a reset email has been sent.';});
+ $('#signOut').addEventListener('click',async()=>{await db.auth.signOut();});db.auth.onAuthStateChange((_e,s)=>{if(s)boot();else{dash.hidden=true;login.hidden=false;}});
+ async function boot(){const{data:{session}}=await db.auth.getSession();if(!session)return;login.hidden=true;dash.hidden=false;await Promise.all([loadBookings(),loadPricing(),loadSettings()]);}
+ function money(n){return n==null||n===''?'—':new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(Number(n));}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ async function loadBookings(){const{data,error}=await db.from('bookings').select('*').order('created_at',{ascending:false});if(error){$('#dashboardError').textContent=error.message;return;}bookings=data||[];$('#totalCount').textContent=bookings.length;$('#pendingCount').textContent=bookings.filter(b=>b.status==='pending').length;$('#confirmedCount').textContent=bookings.filter(b=>b.status==='confirmed').length;$('#completedCount').textContent=bookings.filter(b=>b.status==='completed').length;renderBookings();renderCustomers();renderInvoices();renderRecent();}
+ function rowBooking(b,compact=false){const tr=document.createElement('tr');const td=(html)=>{const x=document.createElement('td');x.innerHTML=html;return x;};tr.append(td(`<strong>${esc(b.reference)}</strong><small>${esc(b.customer_name)} · ${esc(b.phone)}</small>`),td(esc(b.service)));if(!compact){tr.append(td(esc(b.bedrooms||'—')),td(`${esc(b.preferred_date)}<small>${esc(b.preferred_time)}</small>`),td(`${money(b.agreed_amount)}${b.quote_required?'<small>Quote required</small>':''}`));}else tr.append(td(esc(b.preferred_date)));const st=td(`<span class="status-pill status-${esc(b.status)}">${esc((b.status||'pending').replace('_',' '))}</span>`);tr.append(st);const act=td('');const btn=document.createElement('button');btn.className='view-button';btn.textContent='Review →';btn.addEventListener('click',()=>openBooking(b.id));act.append(btn);tr.append(act);return tr;}
+ function renderBookings(){const q=$('#searchBookings').value.toLowerCase(),s=$('#statusFilter').value,body=$('#bookingRows');body.innerHTML='';const list=bookings.filter(b=>(s==='all'||b.status===s)&&[b.reference,b.customer_name,b.email,b.phone,b.service].some(v=>(v||'').toLowerCase().includes(q)));if(!list.length){body.innerHTML='<tr><td colspan="7">No matching booking requests.</td></tr>';return;}list.forEach(b=>body.append(rowBooking(b)));}
+ function renderRecent(){const body=$('#recentRows');body.innerHTML='';if(!bookings.length){body.innerHTML='<tr><td colspan="5">No booking requests yet.</td></tr>';return;}bookings.slice(0,6).forEach(b=>body.append(rowBooking(b,true)));}
+ function renderCustomers(){const q=($('#searchCustomers')?.value||'').toLowerCase(),map=new Map();bookings.forEach(b=>{const key=(b.email||'').toLowerCase();if(!map.has(key))map.set(key,{...b,count:0});map.get(key).count++;});const body=$('#customerRows');body.innerHTML='';[...map.values()].filter(c=>[c.customer_name,c.email,c.phone,c.suburb].some(v=>(v||'').toLowerCase().includes(q))).forEach(c=>{const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${esc(c.customer_name)}</strong><small>${esc(c.email)}</small></td><td>${esc(c.phone)}</td><td>${esc(c.suburb)}${c.city?', '+esc(c.city):''}</td><td>${c.count}</td><td>${esc(c.created_at?.slice(0,10)||'—')}</td>`;body.append(tr);});}
+ function renderInvoices(){const body=$('#invoiceRows');body.innerHTML='';const list=bookings.filter(b=>b.status==='confirmed'||b.invoice_number);if(!list.length){body.innerHTML='<tr><td colspan="6">No invoices issued yet. Confirm a booking to issue its invoice.</td></tr>';return;}list.forEach(b=>{const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${esc(b.invoice_number||'Pending')}</strong></td><td>${esc(b.customer_name)}<small>${esc(b.email)}</small></td><td>${esc(b.reference)}</td><td>${money(b.invoice_total??b.agreed_amount)}</td><td>${esc(b.invoice_sent_at?new Date(b.invoice_sent_at).toLocaleDateString('en-ZA'):'Not issued')}</td><td>${b.invoice_sent_at?'<span class="status-pill status-confirmed">Sent</span>':'<span class="status-pill status-pending">Pending</span>'}</td><td>${b.status==='confirmed'?`<button class="view-button invoice-resend" data-id="${esc(b.id)}">${b.invoice_sent_at?'Resend PDF':'Send invoice'} ↗</button>`:'—'}</td>`;body.append(tr);});}
+ $('#invoiceRows').addEventListener('click',async e=>{const button=e.target.closest('.invoice-resend');if(!button)return;const booking=bookings.find(b=>b.id===button.dataset.id);if(!booking)return;button.disabled=true;button.textContent='Sending…';try{const{data,error}=await db.functions.invoke('booking-management',{body:{bookingId:booking.id,status:'confirmed',internalNotes:booking.internal_notes||'',preferredDate:booking.preferred_date,preferredTime:booking.preferred_time,agreedAmount:booking.agreed_amount,resendInvoice:true}});if(error)throw new Error(error.message||'Invoice email failed.');if(!data?.success)throw new Error(data?.error||'Invoice email failed.');$('#dashboardError').className='admin-success';$('#dashboardError').textContent=data.emailMessage||'Invoice email sent.';await loadBookings();}catch(err){$('#dashboardError').className='admin-error';$('#dashboardError').textContent=err.message;}finally{button.disabled=false;button.textContent='Resend PDF ↗';}});
+ $('#searchBookings').addEventListener('input',renderBookings);$('#statusFilter').addEventListener('change',renderBookings);$('#searchCustomers').addEventListener('input',renderCustomers);
+ function nav(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${view}`));document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#pageTitle').textContent=({overview:'Overview',bookings:'Bookings',customers:'Customers',pricing:'Pricing & Specials',invoices:'Invoices',settings:'Business Settings'})[view]||'Overview';}$('#sideNav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)nav(b.dataset.view);});document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.go)));
+ async function loadPricing(){const{data,error}=await db.from('cleaning_pricing').select('*').eq('id',1).maybeSingle();if(error){$('#pricingMessage').textContent=`Pricing table not ready: ${error.message}. Run the supplied migration first.`;return;}pricing=data||{};$('#price1').value=pricing.bedroom_1??250;$('#price2').value=pricing.bedroom_2??300;$('#price3').value=pricing.bedroom_3??400;$('#springExtra').value=pricing.spring_surcharge??200;const{data:s}=await db.from('cleaning_specials').select('*').eq('id',1).maybeSingle();if(s){$('#specialName').value=s.name||'';$('#specialType').value=s.discount_type||'percent';$('#specialValue').value=s.discount_value??'';$('#specialStart').value=s.starts_on||'';$('#specialEnd').value=s.ends_on||'';$('#specialActive').checked=!!s.active;}}
+ $('#savePricing').addEventListener('click',async()=>{const b=$('#savePricing');b.disabled=true;$('#pricingMessage').textContent='Saving…';const p={id:1,bedroom_1:Number($('#price1').value),bedroom_2:Number($('#price2').value),bedroom_3:Number($('#price3').value),spring_surcharge:Number($('#springExtra').value)};const{error}=await db.from('cleaning_pricing').upsert(p);if(error){$('#pricingMessage').textContent=error.message;b.disabled=false;return;}const special={id:1,name:$('#specialName').value.trim()||null,discount_type:$('#specialType').value,discount_value:Number($('#specialValue').value)||0,starts_on:$('#specialStart').value||null,ends_on:$('#specialEnd').value||null,active:$('#specialActive').checked};const{error:se}=await db.from('cleaning_specials').upsert(special);$('#pricingMessage').textContent=se?`Prices saved, but special could not be saved: ${se.message}`:'Pricing and special settings saved. Public booking prices will use these values.';b.disabled=false;});
+ async function loadSettings(){const{data,error}=await db.from('business_invoice_settings').select('*').eq('id',1).maybeSingle();if(error){$('#settingsMessage').textContent=`Settings table not ready: ${error.message}. Run the migration first.`;return;}settings=data||{};const map={settingName:'business_name',settingEmail:'business_email',settingPhone:'business_phone',settingAddress:'business_address',settingPrefix:'invoice_prefix',settingTax:'tax_number',settingLogo:'logo_url',settingIntro:'intro_text',settingPayment:'payment_instructions',settingTerms:'terms_text',settingFooter:'footer_text'};Object.entries(map).forEach(([id,key])=>$('#'+id).value=settings[key]||'');}
+ $('#saveSettings').addEventListener('click',async()=>{const map={business_name:'settingName',business_email:'settingEmail',business_phone:'settingPhone',business_address:'settingAddress',invoice_prefix:'settingPrefix',tax_number:'settingTax',logo_url:'settingLogo',intro_text:'settingIntro',payment_instructions:'settingPayment',terms_text:'settingTerms',footer_text:'settingFooter'};const payload={id:1};Object.entries(map).forEach(([key,id])=>payload[key]=$('#'+id).value.trim());const{error}=await db.from('business_invoice_settings').upsert(payload);$('#settingsMessage').textContent=error?error.message:'Business and invoice settings saved for future invoices.';});
+ function openBooking(id){selected=bookings.find(b=>b.id===id);if(!selected)return;$('#modalTitle').textContent=selected.reference||'Booking details';$('#modalStatus').value=selected.status||'pending';$('#modalNotes').value=selected.internal_notes||'';$('#appointmentDate').value=selected.preferred_date||'';$('#appointmentTime').value=selected.preferred_time||'';$('#quoteAmount').value=selected.agreed_amount??'';const n=parseInt(selected.bedrooms,10);const quote=n>=4||String(selected.bedrooms||'').includes('+');$('#quoteHint').textContent=quote?'Quote required: enter the agreed customer amount before confirming.':'You can adjust the agreed amount if the customer has accepted a different price.';$('#modalError').textContent='';const pairs=[['CUSTOMER',selected.customer_name],['EMAIL',selected.email],['PHONE',selected.phone],['WHATSAPP',selected.whatsapp||'—'],['SERVICE',selected.service],['PROPERTY',`${selected.property_type||'—'} · ${selected.property_size||'size not specified'}`],['BEDROOMS',selected.bedrooms||'—'],['FREQUENCY',selected.frequency||'—'],['PREFERRED DATE',selected.preferred_date],['PREFERRED TIME',selected.preferred_time],['ALTERNATIVE DATE',selected.alternative_date||'—'],['ADDRESS',`${selected.address}, ${selected.suburb}, ${selected.city||''}`],['SPECIAL REQUIREMENTS',selected.special_requirements||'—'],['SUBMITTED',new Date(selected.created_at).toLocaleString('en-ZA')]];const box=$('#bookingDetails');box.innerHTML='';pairs.forEach(([k,v])=>{const d=document.createElement('div');d.className='detail-item';const sm=document.createElement('small');sm.textContent=k;const st=document.createElement('strong');st.textContent=v||'—';d.append(sm,st);box.append(d);});$('#bookingModal').hidden=false;}
+ $('#closeModal').addEventListener('click',()=>$('#bookingModal').hidden=true);$('#bookingModal').addEventListener('click',e=>{if(e.target===$('#bookingModal'))$('#bookingModal').hidden=true;});
+ $('#saveBooking').addEventListener('click',async()=>{if(!selected)return;const button=$('#saveBooking');button.disabled=true;button.textContent='Saving…';$('#modalError').textContent='';try{const status=$('#modalStatus').value,amount=$('#quoteAmount').value.trim();if(status==='confirmed'&&!amount)throw new Error('Enter the agreed price before confirming this booking.');if(amount&&(!Number.isFinite(Number(amount))||Number(amount)<0))throw new Error('Enter a valid agreed amount.');const{data,error}=await db.functions.invoke('booking-management',{body:{bookingId:selected.id,status,internalNotes:$('#modalNotes').value,preferredDate:$('#appointmentDate').value,preferredTime:$('#appointmentTime').value.trim(),agreedAmount:amount===''?null:Number(amount)}});if(error){let msg=error.message;try{const x=await error.context?.json();if(x?.error)msg=x.error;}catch(_){}throw new Error(msg||'Could not update booking.');}if(!data?.success)throw new Error(data?.error||'Could not update booking.');$('#bookingModal').hidden=true;await loadBookings();$('#dashboardError').className=data.emailError?'admin-error':'admin-success';$('#dashboardError').textContent=data.emailError?`Booking saved, but email/invoice issue: ${data.emailError}`:(data.emailMessage||'Booking saved.');}catch(e){$('#modalError').textContent=e.message;}finally{button.disabled=false;button.textContent='Save changes ↗';}});
+ boot();
 })();
