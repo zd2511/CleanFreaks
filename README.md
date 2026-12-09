@@ -30,3 +30,17 @@ The subtle `CF` footer link leads to the existing `admin.html` login. The existi
 
 ## Publish
 Upload the contents of this folder to the existing GitHub Pages repository root. Do not upload `node_modules`. Keep the existing Supabase Edge Function deployed in Supabase; the source copy is included for project continuity.
+
+
+## Automated administrator booking updates
+The admin dashboard now calls the separate `booking-management` Supabase Edge Function when an administrator saves booking changes. The function verifies the signed-in user against `public.admin_users`, updates the booking using server-side credentials, and sends a Resend email for customer-visible status or appointment date/time changes. Internal notes are never included in customer emails.
+
+Deploy from the project folder with:
+
+```powershell
+npx.cmd supabase functions deploy booking-management
+```
+
+The function uses the standard Supabase Edge Function environment values `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`, plus the existing `RESEND_API_KEY` and `SENDING_EMAIL` secrets. Keep the service-role key and Resend key in Supabase Function Secrets only; never put them in `config.js` or browser code. `SENDING_EMAIL` must be a sender identity verified with Resend (for example `Clean Freaks <bookings@clean-freaks.co.za>`).
+
+The existing `booking-notification` function is unchanged and continues to handle new booking acknowledgement emails.
