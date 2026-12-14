@@ -19,3 +19,28 @@
 @keyframes orbitFloat{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(-12px,16px,0) rotate(9deg)}}@keyframes linePulse{0%,100%{opacity:.45;transform:scaleX(.65);transform-origin:left}50%{opacity:1;transform:scaleX(1)}}
 @media(max-width:700px){.booking-intro-immersive{min-height:390px;padding:30px 25px}.booking-hero-word{margin-top:48px;font-size:42px}.gallery-heading,.fresh-gallery,.service-map-section{grid-template-columns:1fr}.fresh-gallery figure,.fresh-gallery figure.gallery-tall{height:260px}.service-map-section{padding:60px 6%;gap:25px}.service-map{height:330px}}
 @media(prefers-reduced-motion:reduce){.booking-orbit,.booking-animated-line span{animation:none}.fresh-gallery img{transition:none}}
+
+/* Booking success moment — a more distinctive, animated confirmation */
+.success-state{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:38px clamp(18px,5vw,58px) 42px;border:1px solid #f1dce3;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#fff0f5 0%,#fff 55%,#f4fbfc 100%);box-shadow:0 22px 65px rgba(28,54,76,.08);animation:success-rise .75s cubic-bezier(.2,.8,.2,1) both}
+.success-state:after{content:"";position:absolute;z-index:-1;width:260px;height:260px;border-radius:50%;right:-155px;bottom:-170px;background:radial-gradient(circle,#d9f5f2 0%,rgba(217,245,242,0) 70%)}
+.success-art{position:relative;width:132px;height:132px;margin:0 auto 24px;display:grid;place-items:center}
+.success-check{position:relative;z-index:2;width:66px;height:66px;border-radius:23px;display:grid;place-items:center;color:#fff;font:700 31px Manrope;background:linear-gradient(145deg,#f1a9bf,#d7799b);box-shadow:0 12px 30px #d7799b55;transform:rotate(-8deg);animation:success-pop .7s .2s cubic-bezier(.2,1.5,.5,1) both}
+.success-orbit{position:absolute;border:1px solid #e8b9c9;border-radius:50%;inset:7px;animation:success-spin 18s linear infinite}
+.orbit-two{inset:0;border-style:dashed;border-color:#b9deda;animation-direction:reverse;animation-duration:25s}
+.success-spark{position:absolute;color:#d7799b;font-size:23px;animation:spark-float 3s ease-in-out infinite}
+.spark-one{top:3px;right:13px}.spark-two{bottom:7px;left:5px;color:#76bdb6;animation-delay:1s}
+.success-eyebrow{display:flex;align-items:center;justify-content:center;gap:10px;color:#a75e7a;font-size:10px;font-weight:800;letter-spacing:2.5px}
+.success-eyebrow span{width:22px;height:1px;background:#e3a9bd}
+.success-state h3{margin:16px 0 12px;font:800 clamp(31px,5vw,45px)/1.12 Manrope,sans-serif;letter-spacing:-1.6px;color:#243d53}
+.success-state h3 em{font-style:normal;color:#d47b9b}
+.success-state>p{max-width:460px;margin:0 auto;color:#71808c;font-size:13px;line-height:1.85}
+.success-note{display:flex;align-items:center;gap:13px;text-align:left;max-width:390px;margin:25px auto 0;padding:14px 17px;border:1px solid #e7eeee;border-radius:12px;background:rgba(255,255,255,.78)}
+.success-note>span{flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#eaf7f5;color:#5caaa2;font-size:19px}
+.success-note strong,.success-note small{display:block}.success-note strong{color:#31495a;font-size:12px}.success-note small{margin-top:3px;color:#7a8992;font-size:11px;line-height:1.5}
+.success-actions{margin-top:25px;align-items:center}.success-actions .button{display:inline-flex;align-items:center;gap:12px;padding:14px 20px;border-radius:7px}.success-actions .button span{font-size:17px;transition:transform .2s}.success-actions .button:hover span{transform:translate(3px,-3px)}
+@keyframes success-rise{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes success-pop{from{opacity:0;transform:scale(.35) rotate(-28deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
+@keyframes success-spin{to{transform:rotate(360deg)}}
+@keyframes spark-float{0%,100%{transform:translateY(0) rotate(0);opacity:.65}50%{transform:translateY(-8px) rotate(18deg);opacity:1}}
+@media(max-width:600px){.success-state{padding:30px 18px;border-radius:16px}.success-art{width:112px;height:112px}.success-check{width:58px;height:58px}.success-note{text-align:left}.success-actions{flex-direction:column}.success-actions .button{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.success-state,.success-check,.success-orbit,.success-spark{animation:none!important}}
