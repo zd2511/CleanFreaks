@@ -44,3 +44,26 @@
 @keyframes spark-float{0%,100%{transform:translateY(0) rotate(0);opacity:.65}50%{transform:translateY(-8px) rotate(18deg);opacity:1}}
 @media(max-width:600px){.success-state{padding:30px 18px;border-radius:16px}.success-art{width:112px;height:112px}.success-check{width:58px;height:58px}.success-note{text-align:left}.success-actions{flex-direction:column}.success-actions .button{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.success-state,.success-check,.success-orbit,.success-spark{animation:none!important}}
+
+
+/* Booking confirmation — simple, confident and consistent with the site's typography. */
+.success-state{text-align:left;padding:34px 0 8px;border:0;border-radius:0;background:#fff;box-shadow:none;animation:success-fade-in .25s ease-out both;overflow:visible}
+.success-state:not([hidden]){display:block}
+.success-state:after{display:none}
+.success-heading-row{display:flex;align-items:center;gap:18px;margin-bottom:17px}
+.success-check{flex:0 0 48px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#eaf8fc;border:1px solid #bfe8f4;color:#087eae;font:700 23px 'DM Sans',sans-serif;box-shadow:none;transform:none;animation:none}
+.success-eyebrow{display:block;padding:0;margin:0 0 7px;background:none;color:var(--cyan-dark);font-size:9px;font-weight:800;letter-spacing:1.8px}
+.success-state h3{margin:0;color:var(--navy);font:800 clamp(25px,3vw,34px)/1.2 Manrope,sans-serif;letter-spacing:-.8px}
+.success-state h3 em{font-style:normal;color:var(--pink)}
+.success-state>p{max-width:560px;margin:0;color:var(--muted);font-size:13px;line-height:1.85}
+.success-note{display:block;max-width:560px;margin:23px 0 0;padding:16px 18px;border:0;border-left:3px solid var(--cyan);border-radius:0;background:#f2faff;text-align:left}
+.success-note strong{display:block;color:var(--navy);font-size:12px;margin-bottom:5px}
+.success-note span{display:block;color:var(--muted);font-size:11px;line-height:1.65}
+.success-actions{justify-content:flex-start;margin-top:23px;gap:18px}
+.success-actions .button{border-radius:5px}
+@keyframes success-fade-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.fresh-gallery{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fresh-gallery figure,.fresh-gallery figure.gallery-tall{height:290px}
+@media(max-width:1000px){.fresh-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.success-state{padding:26px 0 5px}.success-heading-row{align-items:flex-start;gap:13px}.success-check{flex-basis:40px;width:40px;height:40px;font-size:20px}.success-state h3{font-size:25px}.success-actions{align-items:flex-start;flex-direction:column}.success-actions .button{width:auto}.fresh-gallery{grid-template-columns:1fr}.fresh-gallery figure,.fresh-gallery figure.gallery-tall{height:260px}}
+@media(prefers-reduced-motion:reduce){.success-state{animation:none}}
