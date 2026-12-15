@@ -1,0 +1,16 @@
+CLEAN FREAKS — CALENDAR DELETE + HOMEPAGE VISUAL UPDATE
+
+1. Replace the deployed website files with the contents of this ZIP.
+2. In Supabase Dashboard > SQL Editor, run:
+   supabase/calendar-booking-delete-policy.sql
+   This adds an RLS policy allowing authenticated Clean Freaks administrators to delete booking rows. Calendar-created items already have their own delete policy from calendar-items-migration.sql.
+3. The admin calendar now has:
+   - Delete item for owner-created calendar events and WhatsApp/phone bookings stored in calendar_items.
+   - Delete booking for website-submitted bookings stored in bookings.
+   - A confirmation prompt before permanent deletion. Deleting a booking does not send a cancellation email; use the booking status controls if you need to notify a customer of cancellation.
+4. Homepage:
+   - The hero photo has been cropped to remove its decorative cyan/pink frame and is now presented as a clean, full-bleed image.
+   - The separate floating logo badge was removed because the Clean Freaks logo is already visible in the hero photograph.
+   - The live Leaflet map and its external map dependencies were removed and replaced with a static branded illustrated service-area image, using the Clean Freaks navy, cyan and pink palette, logo badge and suburb labels.
+
+NOTE: The illustrated service-area graphic is a branded visual, not a navigational or survey-accurate street map. Confirm the actual suburbs served with the business before publishing.
