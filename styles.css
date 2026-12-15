@@ -84,3 +84,8 @@
 .map-label-one{top:19%;left:58%}.map-label-two{top:38%;left:55%}.map-label-three{top:52%;left:64%}.map-label-four{top:30%;right:7%}.map-label-five{top:13%;right:6%}.map-label-six{bottom:31%;left:40%}.map-label-seven{bottom:13%;left:12%}.map-label-eight{bottom:15%;right:10%}.map-label-nine{bottom:5%;right:29%}
 .map-image-caption{position:absolute;right:16px;bottom:15px;padding:9px 13px;border-radius:7px;background:#fff;color:#073b78;font-size:8px;font-weight:800;letter-spacing:1.1px;box-shadow:0 5px 16px #073b7820}.map-image-caption span{color:#ed3d8b;margin-left:7px}
 @media(max-width:700px){.hero-image{height:310px;border-radius:13px 38px 13px 13px}.service-map-image{min-height:350px}.map-brand-badge{top:10px;left:10px;padding:6px 9px 6px 6px}.map-brand-badge img{width:37px;height:37px}.map-brand-badge small{font-size:7px}.map-label{font-size:7px;padding:5px 7px}.map-label-one{top:25%;left:52%}.map-label-two{top:43%;left:48%}.map-label-three{top:57%;left:57%}.map-label-four{top:36%;right:3%}.map-label-five{top:17%;right:3%}.map-label-six{bottom:28%;left:30%}.map-label-seven{bottom:13%;left:4%}.map-label-eight{bottom:18%;right:3%}.map-label-nine{bottom:5%;right:22%}.map-image-caption{right:9px;bottom:8px;font-size:7px}}
+
+/* Image delivery fixes: use browser-compatible JPEG assets and keep the map artwork visible. */
+.service-map-image{isolation:isolate;position:relative;background:#eaf8fc}
+.service-map-image>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;display:block}
+.service-map-image .map-brand-badge,.service-map-image .map-label,.service-map-image .map-image-caption{z-index:2}
