@@ -89,3 +89,13 @@
 .service-map-image{isolation:isolate;position:relative;background:#eaf8fc}
 .service-map-image>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;display:block}
 .service-map-image .map-brand-badge,.service-map-image .map-label,.service-map-image .map-image-caption{z-index:2}
+
+/* Final responsive image treatment: reserve the hero's natural aspect ratio and avoid negative stacking on the map. */
+.hero-image{height:auto!important;aspect-ratio:922 / 618;min-height:0;overflow:hidden;background:#f3f8fa;border-radius:16px 48px 16px 16px}
+.hero-image>img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.service-map-image{width:100%;min-height:0;aspect-ratio:1200 / 760;height:auto;overflow:hidden;position:relative;isolation:isolate;background:#edf9fc;border:6px solid #fff;border-radius:18px;box-shadow:0 20px 50px rgba(7,59,120,.13)}
+.service-map-image>img{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+.service-map-image .map-brand-badge,.service-map-image .map-image-caption{z-index:2}
+.map-brand-badge{max-width:calc(100% - 32px)}
+.map-brand-badge img{flex:0 0 49px;width:49px;height:49px}
+@media(max-width:700px){.hero-image{aspect-ratio:922 / 618;height:auto!important}.service-map-image{aspect-ratio:4 / 3;min-height:0}.map-brand-badge img{flex-basis:37px;width:37px;height:37px}}
