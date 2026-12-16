@@ -1,0 +1,12 @@
+Google Calendar integration files added in this update:
+- admin.html / admin.js / admin.css: admin calendar connection panel and controls
+- supabase/google-calendar-sync-migration.sql: private connection/state/link tables + source column
+- supabase/functions/_shared/gcal.ts: auth, token encryption and refresh helpers
+- supabase/functions/google-calendar-connect: authenticated OAuth start/status/disconnect
+- supabase/functions/google-calendar-callback: public OAuth callback with one-time state validation
+- supabase/functions/google-calendar-sync: local-to-Google and Google-to-local incremental sync
+- supabase/config.toml: callback JWT verification disabled only for OAuth callback
+- GOOGLE-CALENDAR-SETUP.md: migration, secrets, deploy and OAuth instructions
+- deploy-google-calendar.ps1: deploy commands
+
+This is an integration implementation, not a live connected calendar yet. The database migration and Edge Function deployments must be completed, then the business account must authorise access from the admin dashboard. The dashboard polls every two minutes only while an admin session is open; it is not yet a server-side scheduled worker.
