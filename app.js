@@ -37,13 +37,16 @@
       const ref=saved.reference || `CF-${String(saved.id).slice(0,8).toUpperCase()}`;
       // Email is sent by a server-side Supabase Edge Function when configured. A failed email must not undo a saved booking.
       try { await db.functions.invoke('booking-notification',{body:{bookingId:saved.id}}); } catch(err) { console.warn('Booking saved; notification function may not be deployed.',err); }
-      document.querySelectorAll('#bookingForm .form-step').forEach(el=>el.classList.remove('active')); $('.form-progress').hidden=true; $('#successState').hidden=false; document.body.classList.add('booking-success-open');
+      document.querySelectorAll('#bookingForm .form-step').forEach(el=>el.classList.remove('active')); $('.form-progress').hidden=true; const successModal=$('#successState'); successModal.hidden=false; document.body.classList.add('booking-success-open'); $('#closeBookingSuccess')?.focus();
       $('#successMessage').textContent=`Your booking ${ref} has been submitted successfully. Our team will contact you to confirm availability and pricing.`;
       const wa=cfg.whatsappNumber ? `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(makeWhatsAppMessage(data,ref))}` : `https://wa.me/?text=${encodeURIComponent(makeWhatsAppMessage(data,ref))}`;
       $('#whatsappBooking').href=wa;
     } catch(err) { console.error(err); $('#formError').textContent=err.message || 'Something went wrong. Please try again or contact us directly.'; submit.disabled=false; submit.textContent='Send booking request'; }
   });
-  $('#closeBookingSuccess')?.addEventListener('click',()=>{document.body.classList.remove('booking-success-open');});
+  const closeSuccess=()=>{const modal=$('#successState'); if(modal)modal.hidden=true; document.body.classList.remove('booking-success-open');};
+  $('#closeBookingSuccess')?.addEventListener('click',closeSuccess);
+  $('#successState')?.addEventListener('click',e=>{if(e.target.id==='successState')closeSuccess();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#successState')&&!$('#successState').hidden)closeSuccess();});
   // Public service list is editable in Supabase. If configured, replace the sample cards with active services.
   async function loadServices(){ if(!db || !$('#serviceGrid'))return; const {data,error}=await db.from('services').select('id,name,description,image_url').eq('active',true).order('sort_order'); if(error||!data?.length)return; const grid=$('#serviceGrid'); grid.innerHTML=''; data.forEach((s,i)=>{const card=document.createElement('article');card.className='service-card';const image=document.createElement('div');image.className='service-image';const img=document.createElement('img');img.src=s.image_url||'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80';img.alt=s.name;const num=document.createElement('span');num.textContent=String(i+1).padStart(2,'0');image.append(img,num);const info=document.createElement('div');info.className='service-info';const h=document.createElement('h3');h.textContent=s.name;const p=document.createElement('p');p.textContent=s.description||'';const a=document.createElement('a');a.href='#book';a.textContent='Book this service ';const b=document.createElement('b');b.textContent='↗';a.append(b);a.addEventListener('click',()=>{const opt=[...$('#serviceSelect').options].find(o=>o.text===s.name);if(opt)$('#serviceSelect').value=s.name;});info.append(h,p,a);card.append(image,info);grid.append(card);}); }
 
