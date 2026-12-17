@@ -81,3 +81,14 @@ The function continues to verify the signed-in administrator against `public.adm
 3. Upload the updated website files to the existing GitHub Pages repository, preserving its existing `CNAME` file and repository settings.
 4. Sign in to the admin dashboard, review the initial prices and invoice settings, and save the business contact/payment details.
 5. Submit a test booking for 1, 2, 3 and 4 bedrooms. Confirm 4+ displays quote-required and no amount is prefilled. Test invoice delivery using a controlled test customer email before relying on it for live bookings.
+
+
+## December 2026 website refinements
+- Homepage hero now has an eager-loaded image and a fallback image if the primary asset fails.
+- The service-area map image is explicitly layered above its background, with a JPG fallback if the SVG cannot be loaded.
+- Homepage gallery imagery now focuses on laundry, ironing and cleaning rather than generic living-room interiors.
+- How It Works now uses a newly generated, brand-matched cleaning photograph.
+- Successful booking submission now opens an animated confirmation dialog with a close control.
+- Invoice dashboard now includes search, status filtering and summary totals.
+
+Read `INVOICE-AUDIT-IMPORTANT.md` before relying on invoice sending. The supplied archive is missing the `booking-management` Edge Function source and the `clean-freaks-management-migration.sql` migration referenced by this README, so the invoice backend cannot be verified from this ZIP alone.
