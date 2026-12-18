@@ -1,0 +1,19 @@
+CLEAN FREAKS — LOCAL SEO UPDATE
+
+Included:
+- Page-specific SEO titles and meta descriptions for public pages.
+- Canonical URLs, Open Graph and Twitter sharing metadata.
+- LocalBusiness/HouseCleaning structured data for Blouberg and surrounding suburbs.
+- Service structured data on the services page.
+- robots.txt and sitemap.xml.
+- Admin and password-reset pages marked noindex/nofollow and excluded from sitemap.
+- Google tag removed from admin.html to avoid counting private dashboard activity.
+
+IMPORTANT:
+1. Upload the contents of CleanFreaks-main to the root of the GitHub Pages repository (preserve existing folder layout if your repo uses it).
+2. Submit https://clean-freaks.co.za/sitemap.xml in Google Search Console.
+3. Verify the domain in Search Console and inspect the homepage and services page for indexing.
+4. The sitemap intentionally contains public pages only. Admin authentication must remain enforced by Supabase; robots.txt is not a security mechanism.
+5. Service-area suburbs reflect the areas currently shown on the website. Only keep suburbs that Clean Freaks genuinely serves.
+6. No street address or phone number was invented. Add accurate business details to structured data when the owner supplies them.
+7. Search engines and AI crawlers may use the structured data and clear page content, but no markup can guarantee AI citations or rankings.
