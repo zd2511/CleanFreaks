@@ -201,3 +201,10 @@ body.booking-success-open .success-state .success-check{animation:check-arrive .
 .footer-social{display:inline-flex!important;align-items:center;gap:9px;margin-top:16px;padding:10px 15px;border:1px solid #ffffff55;border-radius:30px;color:#fff!important;font-size:12px!important;font-weight:800;text-decoration:none;transition:background .2s,border-color .2s,transform .2s}
 .footer-social:hover{background:#1877f2;border-color:#1877f2;transform:translateY(-2px)}
 .footer-social svg{width:17px;height:17px;fill:currentColor}
+
+
+/* Service-area map: inline SVG, so it never depends on an external image request. */
+.service-map-image{display:block;position:relative;width:100%;min-width:0;min-height:0;aspect-ratio:1200 / 760;height:auto;overflow:hidden;isolation:isolate;border:6px solid #fff;border-radius:18px;background:#edf9fc;box-shadow:0 20px 50px rgba(7,59,120,.13)}
+.service-map-image>.service-area-svg{display:block!important;position:relative!important;inset:auto!important;width:100%!important;height:100%!important;max-width:none!important;min-height:0!important;object-fit:contain!important;z-index:1!important}
+.service-area-svg text{font-family:Manrope,Arial,sans-serif}
+@media(max-width:700px){.service-map-image{aspect-ratio:4 / 3;min-height:0}.service-map-image>.service-area-svg{width:100%!important;height:100%!important}}
