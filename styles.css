@@ -172,3 +172,32 @@ body.booking-success-open .success-state .success-check{animation:check-arrive .
  body.booking-success-open .success-state .success-actions .button{width:100%!important;justify-content:center!important}
 }
 @media(prefers-reduced-motion:reduce){body.booking-success-open .success-state:not([hidden]),body.booking-success-open .success-dialog-card,body.booking-success-open .success-sweep span,body.booking-success-open .success-sweep i,body.booking-success-open .success-check{animation:none!important}}
+
+
+/* Root-level booking confirmation: escape transformed ancestors and centre in viewport. */
+#successState.success-state[hidden]{display:none!important}
+#successState.success-state:not([hidden]){
+  position:fixed!important;inset:0!important;z-index:2147483000!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;width:100%!important;height:100vh!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;margin:0!important;padding:24px!important;
+  overflow:auto!important;transform:none!important;text-align:center!important;
+  background:rgba(4,27,54,.72)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  animation:cf-root-overlay .3s ease-out both!important;
+}
+#successState .success-dialog-card{
+  position:relative!important;flex:0 1 590px!important;width:min(590px,100%)!important;max-width:590px!important;
+  max-height:calc(100dvh - 48px)!important;overflow:auto!important;box-sizing:border-box!important;
+  margin:auto!important;transform-origin:center!important;
+  animation:cf-root-card .72s cubic-bezier(.2,.9,.25,1.15) both!important;
+}
+#successState .success-close{position:absolute!important;top:13px!important;right:15px!important}
+@keyframes cf-root-overlay{from{opacity:0}to{opacity:1}}
+@keyframes cf-root-card{0%{opacity:0;transform:translateY(34px) scale(.9)}65%{opacity:1;transform:translateY(-5px) scale(1.015)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){#successState.success-state:not([hidden]){padding:14px!important}#successState .success-dialog-card{max-height:calc(100dvh - 28px)!important;padding:42px 22px 25px!important;border-radius:18px!important}#successState .success-actions{flex-direction:column!important;align-items:stretch!important}#successState .success-actions .button{width:100%!important;justify-content:center!important}}
+@media(prefers-reduced-motion:reduce){#successState.success-state:not([hidden]),#successState .success-dialog-card{animation:none!important}}
+
+/* Footer social link */
+.footer-social{display:inline-flex!important;align-items:center;gap:9px;margin-top:16px;padding:10px 15px;border:1px solid #ffffff55;border-radius:30px;color:#fff!important;font-size:12px!important;font-weight:800;text-decoration:none;transition:background .2s,border-color .2s,transform .2s}
+.footer-social:hover{background:#1877f2;border-color:#1877f2;transform:translateY(-2px)}
+.footer-social svg{width:17px;height:17px;fill:currentColor}

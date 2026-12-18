@@ -4,6 +4,10 @@
   const db = configured && window.supabase ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
   const $ = (s, root=document) => root.querySelector(s);
   $('#year').textContent = new Date().getFullYear();
+  // Keep the confirmation overlay outside layout/transform containers so fixed positioning
+  // is always relative to the actual viewport on desktop and mobile.
+  const successOverlay = $('#successState');
+  if (successOverlay && successOverlay.parentElement !== document.body) document.body.appendChild(successOverlay);
   if (cfg.contactEmail && $('#contactEmail')) { $('#contactEmail').href = `mailto:${cfg.contactEmail}`; }
   if (cfg.whatsappNumber && $('#floatingWhatsapp')) $('#floatingWhatsapp').href = `https://wa.me/${cfg.whatsappNumber}`;
   const menu = $('.menu-toggle'), nav = $('.main-nav');
