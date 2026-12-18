@@ -208,3 +208,29 @@ body.booking-success-open .success-state .success-check{animation:check-arrive .
 .service-map-image>.service-area-svg{display:block!important;position:relative!important;inset:auto!important;width:100%!important;height:100%!important;max-width:none!important;min-height:0!important;object-fit:contain!important;z-index:1!important}
 .service-area-svg text{font-family:Manrope,Arial,sans-serif}
 @media(max-width:700px){.service-map-image{aspect-ratio:4 / 3;min-height:0}.service-map-image>.service-area-svg{width:100%!important;height:100%!important}}
+
+
+/* Hero image: show the complete branded artwork without cropping the logo. */
+.hero-home .hero-image{
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
+  overflow:visible!important;
+  align-self:center;
+  background:transparent;
+}
+.hero-home .hero-image>img{
+  display:block;
+  width:100%;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
+  object-fit:contain!important;
+  object-position:center;
+  border-radius:12px 48px 12px 12px;
+  box-shadow:var(--shadow);
+}
+@media(max-width:700px){
+  .hero-home .hero-image{width:100%;height:auto!important;aspect-ratio:auto!important;}
+  .hero-home .hero-image>img{width:100%;height:auto!important;min-height:0!important;object-fit:contain!important;}
+}
